@@ -1,0 +1,1633 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0e13">
+<title>零liv — Digital Gateway</title>
+<style>
+:root {
+  --bg: #0b0e13;
+  --surface: rgba(20, 25, 34, .72);
+  --surface-hover: rgba(27, 34, 45, .92);
+  --border: rgba(164, 184, 205, .10);
+  --border-hover: rgba(139, 184, 205, .30);
+  --text: #e1e7ed;
+  --muted: #8995a4;
+  --subtle: #566273;
+  --accent: #8baeb8;
+  --accent-soft: rgba(139, 174, 184, .12);
+  --radius: 13px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, "SF Pro Display", "PingFang SC",
+               "Microsoft YaHei", sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input { font: inherit; }
+
+button { color: inherit; }
+
+/* Background */
+
+#pixel-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -3;
+  pointer-events: none;
+}
+
+.background-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(130,160,180,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(130,160,180,.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
+}
+
+.background-glow {
+  position: fixed;
+  width: 600px;
+  height: 600px;
+  left: 50%;
+  top: 8%;
+  transform: translateX(-50%);
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(79, 112, 132, .09),
+    rgba(45, 65, 82, .025) 45%,
+    transparent 70%
+  );
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  background: linear-gradient(
+    180deg,
+    rgba(8,11,15,.1),
+    transparent 25%,
+    transparent 75%,
+    rgba(8,11,15,.35)
+  );
+}
+
+/* Layout */
+
+.container {
+  width: min(1080px, calc(100% - 48px));
+  margin: auto;
+}
+
+header {
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,.045);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brand-symbol {
+  width: 31px;
+  height: 31px;
+  border: 1px solid rgba(147,180,193,.45);
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: #a8c5ce;
+  font-size: 16px;
+  font-weight: 600;
+  background: rgba(121,160,175,.08);
+  box-shadow: inset 0 0 15px rgba(130,180,195,.04);
+}
+
+.brand-name {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -.8px;
+}
+
+.brand-name span {
+  color: #8eabb5;
+  font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.system-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8cae9e;
+  box-shadow: 0 0 9px rgba(140,174,158,.5);
+}
+
+.random-btn {
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.025);
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #b5c1ca;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.random-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--border-hover);
+  color: white;
+}
+
+/* Hero */
+
+.hero {
+  padding: 105px 0 72px;
+  text-align: center;
+  position: relative;
+}
+
+.hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #8ea6b2;
+  font-size: 10px;
+  letter-spacing: 3px;
+  margin-bottom: 27px;
+}
+
+.hero-label::before,
+.hero-label::after {
+  content: "";
+  width: 23px;
+  height: 1px;
+  background: rgba(139,174,184,.4);
+}
+
+.hero h1 {
+  font-size: clamp(43px, 7vw, 72px);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -3px;
+  color: #e5ebef;
+}
+
+.hero h1 .accent {
+  color: #92b0bc;
+  font-weight: 400;
+}
+
+.hero-subtitle {
+  margin-top: 19px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  font-weight: 300;
+}
+
+.hero-description {
+  margin-top: 12px;
+  color: #667384;
+  font-size: 12px;
+  letter-spacing: .5px;
+}
+
+/* Search */
+
+.search-wrap {
+  width: min(590px, 100%);
+  margin: 39px auto 0;
+  position: relative;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  height: 58px;
+  border: 1px solid rgba(157,185,200,.17);
+  background: rgba(17,23,31,.78);
+  backdrop-filter: blur(18px);
+  border-radius: 12px;
+  padding: 0 17px;
+  transition: .3s;
+  box-shadow: 0 12px 45px rgba(0,0,0,.12);
+}
+
+.search-box:focus-within {
+  border-color: rgba(143,185,199,.48);
+  box-shadow: 0 0 0 4px rgba(135,174,188,.055),
+              0 15px 45px rgba(0,0,0,.2);
+}
+
+.search-icon {
+  width: 18px;
+  height: 18px;
+  color: #8094a4;
+  flex-shrink: 0;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  margin-left: 13px;
+  background: transparent;
+  outline: none;
+  border: none;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.search-box input::placeholder {
+  color: #697585;
+}
+
+.shortcut {
+  color: #697585;
+  font-size: 10px;
+  border: 1px solid rgba(255,255,255,.09);
+  padding: 4px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.search-clear {
+  border: none;
+  background: transparent;
+  color: #82909e;
+  cursor: pointer;
+  font-size: 18px;
+  margin-right: 10px;
+  display: none;
+}
+
+/* Section */
+
+.navigation {
+  padding-bottom: 75px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-title h2 {
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: .7px;
+}
+
+.section-index {
+  font-size: 10px;
+  color: #708492;
+  letter-spacing: 1.5px;
+}
+
+.site-count {
+  font-size: 11px;
+  color: var(--subtle);
+}
+
+/* Categories */
+
+.categories {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.category-btn {
+  border: 1px solid transparent;
+  background: rgba(255,255,255,.025);
+  color: #84909f;
+  font-size: 11px;
+  padding: 9px 15px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.category-btn:hover {
+  color: #cbd7df;
+  background: rgba(255,255,255,.055);
+}
+
+.category-btn.active {
+  color: #c3d6dc;
+  background: rgba(126,166,181,.105);
+  border-color: rgba(142,182,195,.23);
+}
+
+/* Cards */
+
+.sites-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.site-card {
+  min-width: 0;
+  min-height: 111px;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 19px 15px;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  transition: transform .28s ease,
+              border-color .28s ease,
+              background .28s ease,
+              box-shadow .28s ease;
+  animation: card-in .4s ease both;
+}
+
+.site-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 15% 10%,
+    rgba(132,174,190,.09),
+    transparent 70%
+  );
+  transition: opacity .3s;
+}
+
+.site-card:hover {
+  transform: translateY(-4px);
+  background: var(--surface-hover);
+  border-color: var(--border-hover);
+  box-shadow: 0 12px 35px rgba(0,0,0,.2);
+}
+
+.site-card:hover::before { opacity: 1; }
+
+.site-icon {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -.4px;
+  border: 1px solid rgba(255,255,255,.07);
+}
+
+.icon-blue { background: rgba(91,132,157,.16); color: #9bbaca; }
+.icon-purple { background: rgba(125,110,153,.15); color: #b3a6c9; }
+.icon-green { background: rgba(106,145,125,.14); color: #a5c2ad; }
+.icon-gray { background: rgba(140,150,163,.12); color: #bac2cc; }
+.icon-orange { background: rgba(160,130,103,.13); color: #c4ad91; }
+
+.site-info {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.site-name {
+  font-size: 12px;
+  font-weight: 550;
+  color: #d3dce4;
+  margin-bottom: 8px;
+}
+
+.site-desc {
+  font-size: 10px;
+  line-height: 1.55;
+  color: #788595;
+  word-break: break-word;
+}
+
+.site-arrow {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  color: #526373;
+  font-size: 11px;
+  opacity: 0;
+  transform: translate(-3px, 3px);
+  transition: .25s;
+}
+
+.site-card:hover .site-arrow {
+  opacity: 1;
+  transform: translate(0,0);
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Empty state */
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 70px 20px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+
+.empty-state .empty-icon {
+  font-size: 28px;
+  margin-bottom: 15px;
+  opacity: .6;
+}
+
+.empty-state p {
+  font-size: 12px;
+}
+
+/* Footer */
+
+footer {
+  border-top: 1px solid rgba(255,255,255,.055);
+  padding: 23px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  color: #657181;
+  font-size: 10px;
+  letter-spacing: .6px;
+}
+
+.footer-brand {
+  color: #9babb7;
+  font-weight: 600;
+}
+
+.footer-right {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.footer-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Responsive */
+
+@media(max-width: 850px) {
+  .sites-grid {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+  }
+}
+
+@media(max-width: 600px) {
+  .container { width: calc(100% - 30px); }
+
+  header { height: 65px; }
+
+  .system-status { display: none; }
+
+  .hero { padding: 85px 0 58px; }
+
+  .hero h1 { letter-spacing: -2px; }
+
+  .hero-subtitle { font-size: 11px; }
+
+  .search-wrap { margin-top: 30px; }
+
+  .sites-grid {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 10px;
+  }
+
+  .site-card {
+    min-height: 103px;
+    padding: 14px 11px;
+    gap: 9px;
+  }
+
+  .site-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 10px;
+  }
+
+  .site-name { font-size: 11px; }
+  .site-desc { font-size: 9px; }
+
+  .categories { gap: 6px; }
+
+  .category-btn { padding: 8px 11px; }
+
+  footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ===== Cyberpunk Mouse Effects ===== */
+
+.mouse-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(145, 190, 202, .48);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(125, 175, 190, .10),
+    transparent 70%
+  );
+  box-shadow:
+    0 0 12px rgba(125, 175, 190, .10),
+    inset 0 0 10px rgba(125, 175, 190, .08);
+  transition:
+    width .25s ease,
+    height .25s ease,
+    border-color .25s ease,
+    background .25s ease,
+    box-shadow .25s ease;
+  will-change: transform;
+}
+
+.mouse-glow.active {
+  opacity: 1;
+}
+
+.mouse-glow.hover {
+  width: 54px;
+  height: 54px;
+  border-color: rgba(145, 195, 205, .8);
+  background: rgba(125, 175, 190, .08);
+  box-shadow: 0 0 22px rgba(125, 175, 190, .18);
+}
+
+/* Pixel trail */
+
+.mouse-pixel-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  overflow: hidden;
+}
+
+.mouse-pixel {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: rgba(144, 190, 202, .7);
+  box-shadow: 0 0 8px rgba(144, 190, 202, .35);
+  animation: pixel-disappear .55s ease-out forwards;
+}
+
+@keyframes pixel-disappear {
+  0% {
+    opacity: .8;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(.1) rotate(45deg) translateY(-16px);
+  }
+}
+
+/* Disable on touch devices and reduced-motion settings */
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .mouse-glow,
+  .mouse-pixel-layer {
+    display: none;
+  }
+}
+
+/* ===== Anti Copy Protection ===== */
+
+/* 禁止页面文本选择 */
+body {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* 保留搜索框正常操作 */
+input,
+textarea,
+[contenteditable="true"] {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+    -webkit-touch-callout: default;
+}
+
+/* 禁止图片拖拽 */
+img {
+    -webkit-user-drag: none;
+    user-drag: none;
+}
+
+/* ===== Ambient Gradient Background ===== */
+
+.ambient-wash {
+    position: fixed;
+    inset: -10%;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            ellipse at 50% 35%,
+            rgba(75, 105, 130, .13),
+            transparent 48%
+        );
+}
+
+/* 左上角：冷调青蓝晕染 */
+.ambient-wash::before {
+    content: "";
+    position: absolute;
+    width: 65vw;
+    height: 65vw;
+    top: -25%;
+    left: -15%;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(74, 125, 150, .19) 0%,
+        rgba(65, 105, 135, .08) 35%,
+        transparent 70%
+    );
+    filter: blur(65px);
+    animation: ambient-left 26s ease-in-out infinite alternate;
+}
+
+/* 右下角：低饱和灰紫晕染 */
+.ambient-wash::after {
+    content: "";
+    position: absolute;
+    width: 70vw;
+    height: 70vw;
+    right: -20%;
+    bottom: -35%;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(104, 94, 139, .13) 0%,
+        rgba(75, 85, 120, .06) 40%,
+        transparent 72%
+    );
+    filter: blur(75px);
+    animation: ambient-right 32s ease-in-out infinite alternate;
+}
+
+/* 柔和流动 */
+@keyframes ambient-left {
+    0% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(8%, 10%, 0) scale(1.12);
+    }
+    100% {
+        transform: translate3d(15%, 3%, 0) scale(1.05);
+    }
+}
+
+@keyframes ambient-right {
+    0% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(-10%, -8%, 0) scale(1.12);
+    }
+    100% {
+        transform: translate3d(-5%, -15%, 0) scale(1.04);
+    }
+}
+
+/* 减少动态效果 */
+@media (prefers-reduced-motion: reduce) {
+    .ambient-wash::before,
+    .ambient-wash::after {
+        animation: none;
+    }
+}
+
+</style>
+</head>
+<!-- Mouse Effects -->
+<div class="mouse-glow" id="mouseGlow"></div>
+<div class="mouse-pixel-layer" id="mousePixelLayer"></div>
+<body>
+
+<canvas id="pixel-bg"></canvas>
+<div class="ambient-wash"></div>
+<div class="background-grid"></div>
+<div class="background-glow"></div>
+
+<div class="container">
+
+  <header>
+    <a class="brand" href="#" aria-label="零liv 首页">
+      <div class="brand-name">零<span>liv</span></div>
+    </a>
+
+    <div class="header-right">
+      <div class="system-status">
+        <span class="status-dot"></span>
+        SYSTEM ONLINE
+      </div>
+      <button class="random-btn" id="randomBtn">
+        ↗ 随机访问
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-label">PERSONAL DIGITAL SPACE</div>
+
+      <h1>探索<span class="accent">·</span>无限可能</h1>
+
+      <p class="hero-subtitle">
+        YOUR DIGITAL WORLD, ONE GATEWAY.
+      </p>
+
+      <p class="hero-description">
+        一个入口，连接整个数字世界。
+      </p>
+
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor"
+               stroke-width="1.7">
+            <circle cx="10.8" cy="10.8" r="7.3"/>
+            <path d="m16.2 16.2 5 5"/>
+          </svg>
+
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="搜索网站、工具或关键词..."
+            autocomplete="off"
+            aria-label="搜索导航网站"
+          >
+
+          <button class="search-clear" id="clearBtn"
+                  aria-label="清除搜索">×</button>
+
+          <span class="shortcut" id="shortcut">CTRL K</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="navigation">
+      <div class="section-heading">
+        <div class="section-title">
+          <span class="section-index">01 /</span>
+          <h2>探索导航</h2>
+        </div>
+        <span class="site-count" id="siteCount">00 WEBSITES</span>
+      </div>
+
+      <nav class="categories" id="categories"
+           aria-label="网站分类"></nav>
+
+      <div class="sites-grid" id="sitesGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <span class="footer-brand">零liv</span>
+      <span> · zerotwo3366@gmail.com</span>
+    </div>
+
+    <div class="footer-right">
+      <span>DESIGNED FOR EXPLORATION</span>
+      <span class="footer-time" id="clock"></span>
+      <span>© <span id="year"></span></span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+/* ==========================================
+   1. Navigation Data
+   在这里添加、修改或删除导航网站
+========================================== */
+
+/* ===== Cyberpunk Mouse Controller ===== */
+
+/* ===== Anti Copy Protection ===== */
+
+(() => {
+    // 判断是否为可编辑区域
+    function isEditable(target) {
+        return !!target.closest(
+            'input, textarea, [contenteditable="true"]'
+        );
+    }
+
+    // 禁止鼠标右键菜单
+    document.addEventListener("contextmenu", event => {
+        if (!isEditable(event.target)) {
+            event.preventDefault();
+        }
+    });
+
+    // 禁止复制
+    document.addEventListener("copy", event => {
+        if (!isEditable(event.target)) {
+            event.preventDefault();
+        }
+    });
+
+    // 禁止剪切
+    document.addEventListener("cut", event => {
+        if (!isEditable(event.target)) {
+            event.preventDefault();
+        }
+    });
+
+    // 禁止拖拽页面内容
+    document.addEventListener("dragstart", event => {
+        if (!isEditable(event.target)) {
+            event.preventDefault();
+        }
+    });
+
+    // 禁止键盘复制快捷键
+    document.addEventListener("keydown", event => {
+        if (isEditable(event.target)) return;
+
+        const key = event.key.toLowerCase();
+        const modifier = event.ctrlKey || event.metaKey;
+
+        if (modifier && ["c", "x", "a"].includes(key)) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    }, true);
+})();
+
+(() => {
+  const glow = document.getElementById("mouseGlow");
+  const pixelLayer = document.getElementById("mousePixelLayer");
+
+  if (!glow || !pixelLayer) return;
+
+  const isReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  if (isReducedMotion ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    return;
+  }
+
+  let lastPixelTime = 0;
+  let lastX = 0;
+  let lastY = 0;
+  let pixelCount = 0;
+
+  // 鼠标跟随
+  document.addEventListener("pointermove", event => {
+    if (event.pointerType !== "mouse") return;
+
+    const { clientX: x, clientY: y } = event;
+
+    glow.style.transform =
+      `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+
+    glow.classList.add("active");
+
+    // 限制像素生成频率和数量
+    const now = performance.now();
+
+    const distance = Math.hypot(x - lastX, y - lastY);
+
+    if (now - lastPixelTime > 30 && distance > 5 &&
+        pixelCount < 18) {
+
+      createPixel(x, y);
+
+      lastPixelTime = now;
+      lastX = x;
+      lastY = y;
+    }
+  }, { passive: true });
+
+  // 生成像素粒子
+  function createPixel(x, y) {
+    const pixel = document.createElement("i");
+
+    pixel.className = "mouse-pixel";
+
+    const offset = 5;
+    pixel.style.left =
+      `${x + (Math.random() - .5) * offset}px`;
+
+    pixel.style.top =
+      `${y + (Math.random() - .5) * offset}px`;
+
+    const size = Math.random() > .7 ? 5 : 3;
+    pixel.style.width = `${size}px`;
+    pixel.style.height = `${size}px`;
+
+    pixelLayer.appendChild(pixel);
+    pixelCount++;
+
+    pixel.addEventListener("animationend", () => {
+      pixel.remove();
+      pixelCount--;
+    }, { once: true });
+  }
+
+  // 悬停交互反馈
+  document.addEventListener("pointerover", event => {
+    if (event.pointerType !== "mouse") return;
+
+    const target = event.target.closest(
+      "a, button, input, .site-card"
+    );
+
+    glow.classList.toggle("hover", !!target);
+  });
+
+  document.addEventListener("pointerleave", () => {
+    glow.classList.remove("active", "hover");
+  });
+
+  window.addEventListener("blur", () => {
+    glow.classList.remove("active", "hover");
+  });
+})();
+
+const categories = [
+  { id: "all", name: "全部" },
+  { id: "ai", name: "AI 工具" },
+  { id: "dev", name: "开发工具" },
+  { id: "community", name: "技术社区" },
+  { id: "design", name: "设计资源" },
+  { id: "common", name: "常用网站" }
+];
+
+const websites = [
+  // AI
+  {
+    name: "ChatGPT",
+    desc: "智能 AI 对话与创作",
+    url: "https://chatgpt.com",
+    category: "ai",
+    icon: "GPT",
+    tone: "icon-green",
+    tags: "人工智能 对话"
+  },
+  {
+    name: "Claude",
+    desc: "AI 助手与代码协作",
+    url: "https://claude.ai",
+    category: "ai",
+    icon: "CL",
+    tone: "icon-orange",
+    tags: "人工智能 编程"
+  },
+  {
+    name: "Gemini",
+    desc: "Google 多模态 AI",
+    url: "https://gemini.google.com",
+    category: "ai",
+    icon: "GM",
+    tone: "icon-blue",
+    tags: "人工智能 Google"
+  },
+  {
+    name: "Perplexity",
+    desc: "AI 搜索与知识探索",
+    url: "https://www.perplexity.ai",
+    category: "ai",
+    icon: "PX",
+    tone: "icon-purple",
+    tags: "搜索 AI"
+  },
+  {
+    name: "Hugging Face",
+    desc: "开源 AI 模型社区",
+    url: "https://huggingface.co",
+    category: "ai",
+    icon: "HF",
+    tone: "icon-orange",
+    tags: "模型 开源"
+  },
+  {
+    name: "Ollama",
+    desc: "本地大模型运行平台",
+    url: "https://ollama.com",
+    category: "ai",
+    icon: "OL",
+    tone: "icon-gray",
+    tags: "本地模型 LLM"
+  },
+
+  // Development
+  {
+    name: "GitHub",
+    desc: "全球开源代码托管平台",
+    url: "https://github.com",
+    category: "dev",
+    icon: "GH",
+    tone: "icon-gray",
+    tags: "Git 代码"
+  },
+  {
+    name: "GitLab",
+    desc: "代码托管与 DevOps",
+    url: "https://gitlab.com",
+    category: "dev",
+    icon: "GL",
+    tone: "icon-orange",
+    tags: "Git CI/CD"
+  },
+  {
+    name: "Docker Hub",
+    desc: "容器镜像仓库",
+    url: "https://hub.docker.com",
+    category: "dev",
+    icon: "DK",
+    tone: "icon-blue",
+    tags: "Docker 容器"
+  },
+  {
+    name: "MDN",
+    desc: "Web 开发技术文档",
+    url: "https://developer.mozilla.org",
+    category: "dev",
+    icon: "MD",
+    tone: "icon-purple",
+    tags: "HTML CSS JavaScript"
+  },
+  {
+    name: "Vercel",
+    desc: "前端部署与云平台",
+    url: "https://vercel.com",
+    category: "dev",
+    icon: "VC",
+    tone: "icon-gray",
+    tags: "部署 前端"
+  },
+  {
+    name: "Stack Overflow",
+    desc: "全球开发者问答社区",
+    url: "https://stackoverflow.com",
+    category: "dev",
+    icon: "SO",
+    tone: "icon-orange",
+    tags: "编程 问题"
+  },
+
+  // Community
+  {
+    name: "V2EX",
+    desc: "创意工作者交流社区",
+    url: "https://www.v2ex.com",
+    category: "community",
+    icon: "V2",
+    tone: "icon-green",
+    tags: "论坛 技术"
+  },
+  {
+    name: "Reddit",
+    desc: "全球兴趣社区",
+    url: "https://www.reddit.com",
+    category: "community",
+    icon: "RD",
+    tone: "icon-orange",
+    tags: "讨论 社区"
+  },
+  {
+    name: "Hacker News",
+    desc: "科技与创业资讯",
+    url: "https://news.ycombinator.com",
+    category: "community",
+    icon: "HN",
+    tone: "icon-orange",
+    tags: "新闻 科技"
+  },
+
+  // Design
+  {
+    name: "Figma",
+    desc: "在线 UI 与产品设计",
+    url: "https://www.figma.com",
+    category: "design",
+    icon: "FG",
+    tone: "icon-purple",
+    tags: "UI UX"
+  },
+  {
+    name: "Dribbble",
+    desc: "全球设计作品展示",
+    url: "https://dribbble.com",
+    category: "design",
+    icon: "DR",
+    tone: "icon-purple",
+    tags: "设计 灵感"
+  },
+  {
+    name: "Unsplash",
+    desc: "高质量免费摄影图片",
+    url: "https://unsplash.com",
+    category: "design",
+    icon: "UN",
+    tone: "icon-gray",
+    tags: "图片 摄影"
+  },
+
+  // Common
+  {
+    name: "Google",
+    desc: "全球搜索引擎",
+    url: "https://www.google.com",
+    category: "common",
+    icon: "GO",
+    tone: "icon-blue",
+    tags: "搜索"
+  },
+  {
+    name: "YouTube",
+    desc: "视频与创意内容",
+    url: "https://www.youtube.com",
+    category: "common",
+    icon: "YT",
+    tone: "icon-orange",
+    tags: "视频"
+  },
+  {
+    name: "Gmail",
+    desc: "Google 邮件服务",
+    url: "https://mail.google.com",
+    category: "common",
+    icon: "GM",
+    tone: "icon-gray",
+    tags: "邮箱 邮件"
+  },
+  {
+    name: "Google Drive",
+    desc: "云端文件与协作",
+    url: "https://drive.google.com",
+    category: "common",
+    icon: "GD",
+    tone: "icon-green",
+    tags: "云盘 文件"
+  }
+];
+
+/* ==========================================
+   2. Navigation Rendering
+========================================== */
+
+const grid = document.getElementById("sitesGrid");
+const categoryContainer = document.getElementById("categories");
+const searchInput = document.getElementById("searchInput");
+const countElement = document.getElementById("siteCount");
+const clearBtn = document.getElementById("clearBtn");
+
+let activeCategory = "all";
+let searchKeyword = "";
+
+function renderCategories() {
+  categoryContainer.innerHTML = "";
+
+  categories.forEach(category => {
+    const button = document.createElement("button");
+    button.className = "category-btn";
+    button.textContent = category.name;
+    button.dataset.category = category.id;
+
+    button.classList.toggle(
+      "active",
+      activeCategory === category.id
+    );
+
+    button.addEventListener("click", () => {
+      activeCategory = category.id;
+      renderCategories();
+      renderWebsites();
+    });
+
+    categoryContainer.appendChild(button);
+  });
+}
+
+function createSiteCard(site, index) {
+  const link = document.createElement("a");
+  link.className = "site-card";
+  link.href = site.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.style.animationDelay = `${Math.min(index * 35, 280)}ms`;
+  link.setAttribute("aria-label", `${site.name}：${site.desc}`);
+
+  const icon = document.createElement("div");
+  icon.className = `site-icon ${site.tone}`;
+  icon.textContent = site.icon;
+
+  const info = document.createElement("div");
+  info.className = "site-info";
+
+  const name = document.createElement("div");
+  name.className = "site-name";
+  name.textContent = site.name;
+
+  const desc = document.createElement("div");
+  desc.className = "site-desc";
+  desc.textContent = site.desc;
+
+  const arrow = document.createElement("span");
+  arrow.className = "site-arrow";
+  arrow.textContent = "↗";
+
+  info.append(name, desc);
+  link.append(icon, info, arrow);
+
+  return link;
+}
+
+function renderWebsites() {
+  grid.innerHTML = "";
+
+  const filtered = websites.filter(site => {
+    const matchesCategory =
+      activeCategory === "all" ||
+      site.category === activeCategory;
+
+    const searchText = [
+      site.name,
+      site.desc,
+      site.tags,
+      site.category
+    ].join(" ").toLowerCase();
+
+    const matchesSearch =
+      searchText.includes(searchKeyword.toLowerCase());
+
+    return matchesCategory && matchesSearch;
+  });
+
+  countElement.textContent =
+    `${String(filtered.length).padStart(2, "0")} WEBSITES`;
+
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+
+    const icon = document.createElement("div");
+    icon.className = "empty-icon";
+    icon.textContent = "⌕";
+
+    const message = document.createElement("p");
+    message.textContent = "没有找到相关网站，试试其他关键词。";
+
+    empty.append(icon, message);
+    grid.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach((site, index) => {
+    grid.appendChild(createSiteCard(site, index));
+  });
+}
+
+/* ==========================================
+   3. Search
+========================================== */
+
+searchInput.addEventListener("input", event => {
+  searchKeyword = event.target.value.trim();
+  clearBtn.style.display = searchKeyword ? "block" : "none";
+  renderWebsites();
+});
+
+clearBtn.addEventListener("click", () => {
+  searchInput.value = "";
+  searchKeyword = "";
+  clearBtn.style.display = "none";
+  renderWebsites();
+  searchInput.focus();
+});
+
+// Ctrl + K / Command + K 快捷搜索
+document.addEventListener("keydown", event => {
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    event.key.toLowerCase() === "k"
+  ) {
+    event.preventDefault();
+    searchInput.focus();
+  }
+
+  if (event.key === "Escape" &&
+      document.activeElement === searchInput) {
+    searchInput.value = "";
+    searchKeyword = "";
+    clearBtn.style.display = "none";
+    renderWebsites();
+    searchInput.blur();
+  }
+
+  if (
+    event.key === "/" &&
+    document.activeElement !== searchInput &&
+    !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)
+  ) {
+    event.preventDefault();
+    searchInput.focus();
+  }
+});
+
+/* ==========================================
+   4. Random Website
+========================================== */
+
+document.getElementById("randomBtn").addEventListener("click", () => {
+  const available = websites.filter(site => {
+    const categoryMatches =
+      activeCategory === "all" ||
+      site.category === activeCategory;
+
+    const keywordMatches = [
+      site.name, site.desc, site.tags
+    ].join(" ").toLowerCase()
+      .includes(searchKeyword.toLowerCase());
+
+    return categoryMatches && keywordMatches;
+  });
+
+  if (available.length === 0) return;
+
+  const random = available[
+    Math.floor(Math.random() * available.length)
+  ];
+
+  window.open(random.url, "_blank", "noopener,noreferrer");
+});
+
+/* ==========================================
+   5. Clock and Footer
+========================================== */
+
+function updateClock() {
+  const now = new Date();
+
+  document.getElementById("clock").textContent =
+    now.toLocaleTimeString("zh-CN", {
+      hour12: false,
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+}
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+updateClock();
+setInterval(updateClock, 30000);
+
+/* ==========================================
+   6. Pixel Animation Background
+========================================== */
+
+(() => {
+  const canvas = document.getElementById("pixel-bg");
+  const ctx = canvas.getContext("2d", { alpha: true });
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let pixels = [];
+  let mouse = { x: 0, y: 0 };
+  let frame = 0;
+  let animationId;
+
+  const pixelColors = [
+    "139,174,184",
+    "112,146,166",
+    "126,132,165",
+    "104,154,151"
+  ];
+
+  function createPixels() {
+    pixels = [];
+
+    const amount = Math.min(
+      Math.floor(width * height / 12500),
+      180
+    );
+
+    for (let i = 0; i < amount; i++) {
+      pixels.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: Math.random() > .8 ? 4 : 2,
+        speed: .08 + Math.random() * .22,
+        phase: Math.random() * Math.PI * 2,
+        alpha: .08 + Math.random() * .2,
+        color: pixelColors[
+          Math.floor(Math.random() * pixelColors.length)
+        ]
+      });
+    }
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    createPixels();
+    draw(0);
+  }
+
+  function draw(time) {
+    ctx.clearRect(0, 0, width, height);
+
+    // 像素方块
+    pixels.forEach(pixel => {
+      const wave = Math.sin(
+        time * .0005 + pixel.phase
+      );
+
+      if (!reducedMotion) {
+        pixel.y -= pixel.speed;
+        pixel.x += Math.sin(
+          time * .00025 + pixel.phase
+        ) * .12;
+      }
+
+      if (pixel.y < -10) {
+        pixel.y = height + 10;
+        pixel.x = Math.random() * width;
+      }
+
+      const parallaxX = (mouse.x - width / 2) * .008;
+      const parallaxY = (mouse.y - height / 2) * .008;
+
+      const alpha = Math.max(
+        .025,
+        pixel.alpha + wave * .08
+      );
+
+      ctx.fillStyle =
+        `rgba(${pixel.color},${alpha})`;
+
+      ctx.fillRect(
+        Math.round(pixel.x + parallaxX),
+        Math.round(pixel.y + parallaxY),
+        pixel.size,
+        pixel.size
+      );
+    });
+
+    // 微弱横向数据线
+    if (!reducedMotion) {
+      const lineY = (time * .012) % (height + 100) - 50;
+
+      const gradient = ctx.createLinearGradient(
+        0, lineY, width, lineY
+      );
+
+      gradient.addColorStop(0, "rgba(130,165,180,0)");
+      gradient.addColorStop(.5, "rgba(130,165,180,.045)");
+      gradient.addColorStop(1, "rgba(130,165,180,0)");
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, lineY, width, 1);
+    }
+  }
+
+  function animate(time) {
+    draw(time);
+    animationId = requestAnimationFrame(animate);
+  }
+
+  window.addEventListener("mousemove", event => {
+    mouse.x = event.clientX;
+    mouse.y = event.clientY;
+  }, { passive: true });
+
+  window.addEventListener("resize", resize);
+
+  resize();
+
+  if (!reducedMotion) {
+    animationId = requestAnimationFrame(animate);
+  }
+})();
+
+/* ==========================================
+   7. Initialize
+========================================== */
+
+renderCategories();
+renderWebsites();
+
+</script>
+</body>
+</html>
+
